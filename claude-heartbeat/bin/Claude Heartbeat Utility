@@ -1,0 +1,55 @@
+#!/bin/zsh
+# Claude Heartbeat
+# Version: 1.0.0
+# macOS Background Service - Resets Claude's 5-hour limit at scheduled times
+
+# Log function with timestamp
+log() {
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"
+}
+
+# Source user's shell profile to load PATH, nvm, credentials, etc.
+# Note: Some interactive shell features may emit warnings - these are harmless
+if [ -f "$HOME/.zshrc" ]; then
+    source "$HOME/.zshrc"
+elif [ -f "$HOME/.bash_profile" ]; then
+    source "$HOME/.bash_profile"
+elif [ -f "$HOME/.bashrc" ]; then
+    source "$HOME/.bashrc"
+fi
+
+# Array of natural user messages
+messages=(
+    "what's the weather like today?"
+    "can you help me with something?"
+    "tell me a fun fact"
+    "what's your favorite color?"
+    "how are you doing?"
+    "what time is it?"
+    "can you recommend a good book?"
+    "what's 2 + 2?"
+    "tell me a joke"
+    "what should I have for lunch?"
+    "how do I learn python?"
+    "what's the capital of France?"
+    "can you explain quantum computing?"
+    "what's the best way to make coffee?"
+    "how tall is Mount Everest?"
+    "what's the meaning of life?"
+    "can you write me a haiku?"
+    "what's your name?"
+    "how does photosynthesis work?"
+    "what's the difference between HTTP and HTTPS?"
+    "can you help me debug this code?"
+    "what's a good recipe for pasta?"
+    "how do I stay motivated?"
+    "what's the latest news?"
+    "can you summarize this article for me?"
+)
+
+# Select random message
+random_index=$((RANDOM % ${#messages[@]} + 1))
+selected_message="${messages[$random_index]}"
+
+log "Sending heartbeat ... \"$selected_message\""
+claude -p "$selected_message" >/dev/null 2>&1 && log "✓ Claude responded" || log "✗ Claude failed"
